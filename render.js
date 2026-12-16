@@ -308,6 +308,10 @@ export class WorldRenderer {
                 this.drawAwning(ctx, building);
             }
 
+            if (building.kind === 'restaurant' || building.kind === 'shop' || building.kind === 'konbini') {
+                this.drawStorefrontFacade(ctx, building);
+            }
+
             if (building.kind === 'restaurant' || building.kind === 'shop') {
                 this.drawShopfront(ctx, building);
             }
@@ -339,6 +343,63 @@ export class WorldRenderer {
             ctx.drawImage(this.sheet, tile[0] * SHEET_STEP, tile[1] * SHEET_STEP, 16, 16, -8, -8, 16, 16);
             ctx.restore();
         }
+    }
+
+    drawStorefrontFacade(ctx, building) {
+        const alongX = building.front === 'n' || building.front === 's';
+        const length = (alongX ? building.w : building.h) * T;
+        const edge = alongX
+            ? (building.front === 's' ? building.y + building.h : building.y) * T
+            : (building.front === 'e' ? building.x + building.w : building.x) * T;
+        const inward = building.front === 's' || building.front === 'e';
+        const doorAlong = alongX ? building.door.x - building.x * T : building.door.y - building.y * T;
+        const faceRect = (start, depth, width, height, colour) => {
+            let x;
+            let y;
+
+            if (alongX) {
+                x = building.x * T + start;
+                y = inward ? edge - depth - height : edge + depth;
+            } else {
+                x = inward ? edge - depth - height : edge + depth;
+                y = building.y * T + start;
+                [width, height] = [height, width];
+            }
+
+            ctx.fillStyle = colour;
+            ctx.fillRect(x, y, width, height);
+        };
+
+        const depth = 7;
+        const margin = 2;
+        const doorWidth = 6;
+        const doorLeft = Math.max(margin, Math.min(length - margin - doorWidth, doorAlong - doorWidth / 2));
+        const doorRight = doorLeft + doorWidth;
+
+        faceRect(margin, 0, length - margin * 2, depth, '#403b3a');
+        faceRect(margin, 0, length - margin * 2, 1, '#a08a70');
+        faceRect(margin, depth - 1, length - margin * 2, 1, '#211f24');
+
+        for (const [start, end] of [[margin + 1, doorLeft - 1], [doorRight + 1, length - margin - 1]]) {
+            const windowWidth = end - start;
+
+            if (windowWidth < 3) {
+                continue;
+            }
+
+            faceRect(start, 1, windowWidth, depth - 2, '#24404e');
+            faceRect(start + 1, 2, Math.max(1, windowWidth - 2), 1, '#7ba4ad');
+            faceRect(start, 1, 1, depth - 2, '#b39b7b');
+            faceRect(end - 1, 1, 1, depth - 2, '#b39b7b');
+
+            if (windowWidth > 8) {
+                faceRect(start + Math.floor(windowWidth / 2), 1, 1, depth - 2, '#b39b7b');
+            }
+        }
+
+        faceRect(doorLeft, 0, doorWidth, depth, '#211f24');
+        faceRect(doorLeft + 1, 2, doorWidth - 2, 3, building.kind === 'konbini' ? '#86c9ce' : '#644b42');
+        faceRect(doorRight - 2, 3, 1, 1, '#f4c578');
     }
 
     /** Produce crates or a noren curtain by the door. */
