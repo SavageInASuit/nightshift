@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
     <title>Night Shift</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +34,8 @@
         }
 
         button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+        html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 
         #game {
             position: fixed;
@@ -426,6 +428,56 @@
             .phone { transform: translateY(268px) scale(0.85); transform-origin: bottom right; }
             .phone[data-raised="true"] { transform: translateY(-8px) scale(0.85); }
         }
+
+        /* Touch: tuck the phone down so only the minimap peeks out; tap it to raise. */
+        body.touch .phone { transform: translateY(370px); }
+        body.touch .phone[data-raised="true"] { transform: translateY(-16px) scale(1.06); }
+        body.touch .phone[data-raised="false"] .job-card,
+        body.touch .phone[data-raised="false"] .phone-hint { display: none; }
+
+        @media (max-height: 640px) {
+            body.touch .phone { transform: translateY(289px) scale(0.85); }
+            body.touch .phone[data-raised="true"] { transform: translateY(-8px) scale(0.85); }
+        }
+
+        /* Touch controls */
+        .touch-only { display: none; }
+        body.touch .touch-only { display: block; }
+        body.touch .controls, body.touch .start kbd { display: none; }
+
+        .stick-ring, .stick-thumb { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 4; }
+        .stick-ring { width: 0; height: 0; }
+        .stick-ring::before, .stick-thumb {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+        }
+        .stick-ring::before { width: 110px; height: 110px; left: -55px; top: -55px; border: 2px solid rgba(255, 255, 255, 0.35); }
+        .stick-thumb { width: 44px; height: 44px; left: -22px; top: -22px; background: rgba(255, 166, 80, 0.55); }
+
+        .touch-buttons {
+            position: fixed;
+            left: calc(12px + env(safe-area-inset-left));
+            top: calc(12px + env(safe-area-inset-top));
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .touch-btn {
+            pointer-events: auto;
+            padding: 10px 12px;
+            min-width: 52px;
+            background: var(--panel);
+            border: 1px solid var(--panel-edge);
+            border-radius: 8px;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            touch-action: none;
+        }
+
+        .touch-btn:active { background: rgba(255, 166, 80, 0.4); }
     </style>
 </head>
 <body>
@@ -459,6 +511,9 @@
                     always need drivers after dark. Deliver food, keep the tank topped up, and one day
                     you might be the fastest street racer around.
                 </p>
+                <div class="touch-only">
+                    <p>Touch and drag in the direction you want to drive; swing round your first touch to steer. Drag backwards to brake and reverse. Use the buttons for your phone, drive mode, sound and drift.</p>
+                </div>
                 <div class="controls">
                     <span><kbd>W</kbd> <kbd>S</kbd></span><span>Accelerate / brake &amp; reverse</span>
                     <span><kbd>A</kbd> <kbd>D</kbd></span><span>Steer</span>
@@ -513,6 +568,7 @@
                 "nightshift/route": "./route.js",
                 "nightshift/synth": "./synth.js",
                 "nightshift/tiles": "./tiles.js",
+                "nightshift/touch": "./touch.js",
                 "nightshift/town": "./town.js",
                 "nightshift/traffic": "./traffic.js"
             }
