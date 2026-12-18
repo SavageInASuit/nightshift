@@ -5,6 +5,7 @@ import { Hud } from 'nightshift/hud';
 import { input } from 'nightshift/input';
 import { Lighting } from 'nightshift/lighting';
 import { Phone } from 'nightshift/phone';
+import { mountTouch } from 'nightshift/touch';
 import { WorldRenderer } from 'nightshift/render';
 import { RouteFinder } from 'nightshift/route';
 import { loadImage } from 'nightshift/tiles';
@@ -141,6 +142,7 @@ async function boot() {
     const phone = new Phone(document.getElementById('phone'), game);
     const sound = new SoundSystem(town);
     game.sound = sound;
+    mountTouch(document.getElementById('hud'));
     game.phone = phone;
     window.nightShift = game;
 
@@ -151,7 +153,7 @@ async function boot() {
     hud.showTitle(() => {
         sound.start();
         game.mode = 'driving';
-        hud.toast('Your first night. Press <b>E</b> for the DeliMaru app.');
+        hud.toast(document.body.classList.contains('touch') ? 'Your first night. Tap <b>PHONE</b> for the DeliMaru app.' : 'Your first night. Press <b>E</b> for the DeliMaru app.');
     });
 
     let last = performance.now();
@@ -169,7 +171,7 @@ async function boot() {
             hud.toast(sound.toggleMute() ? 'Sound off · <b>M</b>' : 'Sound on · <b>M</b>');
         }
 
-        const controls = input.driving();
+        const controls = input.driving(game.car.angle);
         accumulator += dt;
 
         while (accumulator >= STEP) {
