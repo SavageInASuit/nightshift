@@ -31,7 +31,7 @@ window.addEventListener('blur', () => {
 // heading to drive in; the car steers towards it.
 export const stick = { pointer: null, ax: 0, ay: 0, x: 0, y: 0 };
 const DEAD_ZONE = 14;
-const FULL_LOCK = 0.7;
+const FULL_LOCK = 0.3;
 const REVERSE_ABOVE = 2.1;
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
