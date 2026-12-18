@@ -429,6 +429,17 @@
             .phone[data-raised="true"] { transform: translateY(-8px) scale(0.85); }
         }
 
+        /* Touch: tuck the phone down so only the minimap peeks out; tap it to raise. */
+        body.touch .phone { transform: translateY(370px); }
+        body.touch .phone[data-raised="true"] { transform: translateY(-16px) scale(1.06); }
+        body.touch .phone[data-raised="false"] .job-card,
+        body.touch .phone[data-raised="false"] .phone-hint { display: none; }
+
+        @media (max-height: 640px) {
+            body.touch .phone { transform: translateY(289px) scale(0.85); }
+            body.touch .phone[data-raised="true"] { transform: translateY(-8px) scale(0.85); }
+        }
+
         /* Touch controls */
         .touch-only { display: none; }
         body.touch .touch-only { display: block; }
@@ -447,8 +458,9 @@
         .touch-buttons {
             position: fixed;
             left: calc(12px + env(safe-area-inset-left));
-            bottom: calc(12px + env(safe-area-inset-bottom));
+            top: calc(12px + env(safe-area-inset-top));
             display: flex;
+            flex-direction: column;
             gap: 8px;
             pointer-events: none;
         }
